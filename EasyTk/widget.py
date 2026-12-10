@@ -1,7 +1,7 @@
 import logging
 import csv
 import tkinter as tk
-from tkinter import ttk
+from tkinter import filedialog, ttk
 from typing import Any, Literal, Optional
 
 import pandas as pd
@@ -147,6 +147,9 @@ class ScrollableTreeView(ttk.Treeview):
 
         super().__init__(parent, **kwargs)
         self.configure(show="headings")
+        self._context_menu = tk.Menu(self, tearoff=0)
+        self._context_menu.add_command(label="Export Table", command=self.export_table)
+        self.bind("<Button-3>", self._show_context_menu)
 
         self.natsort_key = natsort_keygen(alg=ns.IGNORECASE | ns.LOWERCASEFIRST | ns.GROUPLETTERS | ns.NANLAST)
         self._sort_column: Optional[str] = None
@@ -164,6 +167,30 @@ class ScrollableTreeView(ttk.Treeview):
             self.h_scrollbar = ttk.Scrollbar(parent, orient=tk.HORIZONTAL, command=self.xview)
             self.configure(xscrollcommand=self.h_scrollbar.set)
             self.h_scrollbar.pack(side=tk.BOTTOM, fill=tk.X)
+
+    def _show_context_menu(self, event: tk.Event) -> None:
+        try:
+            self._context_menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            self._context_menu.grab_release()
+
+    def export_table(self, file_path: Optional[str] = None) -> None:
+        if file_path is None:
+            file_path = filedialog.asksaveasfilename(
+                parent=self,
+                initialfile="table_export.csv",
+                defaultextension=".csv",
+                filetypes=(("CSV files", "*.csv"), ("All files", "*.*")),
+            )
+        if not file_path:
+            return
+
+        columns = self["columns"]
+        with open(file_path, "w", newline="", encoding="utf-8") as csv_file:
+            writer = csv.writer(csv_file)
+            writer.writerow([self.heading(column, "text") or column for column in columns])
+            for item in self.get_children(""):
+                writer.writerow(self.item(item, "values"))
 
     def set_header(self, header: list):
         self["columns"] = header

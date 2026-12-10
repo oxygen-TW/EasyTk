@@ -13,6 +13,7 @@ Tkinter是Python內建GUI套件，其具有高可移植性與相容性的特色�
 EasyTk 是一個基於 Tkinter 的延伸套件，封裝常用功能，使得利用Tkinter開發更為簡單、快速。
 
 ### 開發狀態
+
 ✅ BetterEntry     
 ✅ ScrollableTexrArea     
 ✅ HyperlinkLabel     
@@ -155,6 +156,7 @@ link.pack()
 - 預設 `show="headings"`，以欄位標題模式顯示
 - 可透過 `insert_row()` 套用每列字型與樣式
 - 提供 `load_csv()` 快速匯入 CSV
+- 右鍵選單可匯出表格為 CSV
 
 ### 參數
 
@@ -166,6 +168,7 @@ link.pack()
 - `set_header(header: list)`：設定欄位名稱
 - `insert_row(values: list, font=None, **tag_conf)`：插入單列資料
 - `load_csv(csv_file: str)`：由 CSV 載入資料（首列視為標題）
+- `export_table(file_path=None)`：匯出表頭與資料列為 CSV；省略路徑時會開啟儲存對話框
 
 ### 範例
 
@@ -397,6 +400,7 @@ link.pack()
 - Uses `show="headings"` by default
 - Supports per-row styling via `insert_row()`
 - Provides `load_csv()` for quick CSV import
+- Right-click menu exports the table to CSV
 
 #### Parameters
 
@@ -408,6 +412,7 @@ link.pack()
 - `set_header(header: list)`: set column names
 - `insert_row(values: list, font=None, **tag_conf)`: insert one row
 - `load_csv(csv_file: str)`: load data from CSV (first row as header)
+- `export_table(file_path=None)`: export headers and rows to CSV; opens a save dialog when no path is provided
 
 #### Example
 
