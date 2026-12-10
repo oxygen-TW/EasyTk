@@ -142,18 +142,20 @@ class ScrollableTextArea(tk.Text):
 
 class ScrollableTreeView(ttk.Treeview):
     
-    def __init__(self, parent, orient: Literal["vertical", "horizontal", "both"] = "vertical", **kwargs):
+    def __init__(self, parent, orient: Literal["vertical", "horizontal", "both"] = "vertical", right_click_functions=True, **kwargs):
         orient = orient.lower()
 
         super().__init__(parent, **kwargs)
         self.configure(show="headings")
         self._context_menu = tk.Menu(self, tearoff=0)
         self._context_menu.add_command(label="Export Table", command=self.export_table)
-        self.bind("<Button-3>", self._show_context_menu)
+        if self._right_click_functions:
+            self.bind("<Button-3>", self._show_context_menu)
 
         self.natsort_key = natsort_keygen(alg=ns.IGNORECASE | ns.LOWERCASEFIRST | ns.GROUPLETTERS | ns.NANLAST)
         self._sort_column: Optional[str] = None
         self._sort_reverse: bool = False
+        self._right_click_functions = right_click_functions
 
         if orient not in ["vertical", "horizontal", "both"]:
             raise ValueError("orient must be 'vertical', 'horizontal', or 'both'")
